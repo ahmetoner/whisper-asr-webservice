@@ -17,6 +17,7 @@ RUN export DEBIAN_FRONTEND=noninteractive \
     && apt-get -qq upgrade -y \
     && apt-get -qq install -y --no-install-recommends \
     python${PYTHON_VERSION} \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN ln -s -f /usr/bin/python${PYTHON_VERSION} /usr/bin/python3 && \
