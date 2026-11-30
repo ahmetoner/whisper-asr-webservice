@@ -4,6 +4,9 @@ Changelog
 Unreleased
 ----------
 
+[2.0.1] (2026-11-29)
+--------------------
+
 ### Fixed
 
 - The `whisperx` engine failing to start in the Docker images because `libgomp` was missing
@@ -593,6 +596,7 @@ See the [upgrade guide](https://ahmetoner.github.io/whisper-asr-webservice/migra
 - mp3 support by using FFmpeg instead of librosa in #8
 - add language detection endpoint in #9
 
+[2.0.1]: https://github.com/ahmetoner/whisper-asr-webservice/releases/tag/v2.0.1
 [2.0.0]: https://github.com/ahmetoner/whisper-asr-webservice/releases/tag/v2.0.0
 [1.11.0]: https://github.com/ahmetoner/whisper-asr-webservice/releases/tag/v1.11.0
 [1.10.0]: https://github.com/ahmetoner/whisper-asr-webservice/releases/tag/v1.10.0
