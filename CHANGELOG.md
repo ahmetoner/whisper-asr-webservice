@@ -4,6 +4,10 @@ Changelog
 Unreleased
 ----------
 
+### Fixed
+
+- Memory of an unloaded model staying reserved by the process on Linux with glibc
+
 [2.0.1] (2026-11-29)
 --------------------
 
