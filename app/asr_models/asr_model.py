@@ -1,5 +1,7 @@
+import ctypes
 import gc
 import logging
+import sys
 import time
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +15,16 @@ from app.config import CONFIG
 from app.results import build_result, normalize_segment
 
 logger = logging.getLogger(__name__)
+
+
+def _trim_malloc():
+    """Returns freed heap memory to the OS on glibc, which otherwise keeps it reserved in its malloc arenas."""
+    if not sys.platform.startswith("linux"):
+        return
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 class ASRModel(ABC):
@@ -131,3 +143,4 @@ class ASRModel(ABC):
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        _trim_malloc()

@@ -1,7 +1,10 @@
 import logging
+from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
+from app.asr_models import asr_model
 from app.asr_models import mbain_whisperx_engine as wx
 from app.config import CONFIG
 from tests.conftest import FakeASRModel
@@ -15,6 +18,48 @@ def test_release_model_is_idempotent():
     model.release_model()
     model.release_model()
     assert model.model is None
+
+
+def test_release_model_trims_malloc_after_garbage_collection(monkeypatch):
+    model = FakeASRModel()
+    model.load_model()
+    calls = []
+    libc = SimpleNamespace(malloc_trim=lambda pad: calls.append(("malloc_trim", pad)))
+    monkeypatch.setattr(asr_model, "sys", SimpleNamespace(platform="linux"))
+    monkeypatch.setattr(asr_model, "ctypes", SimpleNamespace(CDLL=lambda name: libc))
+    monkeypatch.setattr(asr_model, "gc", SimpleNamespace(collect=lambda: calls.append(("gc", model.model))))
+    model.release_model()
+    model.release_model()
+    assert calls == [("gc", None), ("malloc_trim", 0)]
+
+
+def _missing_libc(name):
+    raise OSError(f"{name}: cannot open shared object file")
+
+
+@pytest.mark.parametrize("cdll", [_missing_libc, lambda name: SimpleNamespace()])
+def test_trim_malloc_ignores_non_glibc_platforms(monkeypatch, cdll):
+    loaded = []
+
+    def load(name):
+        loaded.append(name)
+        return cdll(name)
+
+    monkeypatch.setattr(asr_model, "sys", SimpleNamespace(platform="linux"))
+    monkeypatch.setattr(asr_model, "ctypes", SimpleNamespace(CDLL=load))
+    model = FakeASRModel()
+    model.load_model()
+    model.release_model()
+    assert loaded == ["libc.so.6"]
+    assert model.model is None
+
+
+def test_trim_malloc_is_skipped_outside_linux(monkeypatch):
+    loaded = []
+    monkeypatch.setattr(asr_model, "sys", SimpleNamespace(platform="darwin"))
+    monkeypatch.setattr(asr_model, "ctypes", SimpleNamespace(CDLL=lambda name: loaded.append(name)))
+    asr_model._trim_malloc()
+    assert loaded == []
 
 
 def test_whisperx_reloads_after_idle_release(monkeypatch):
