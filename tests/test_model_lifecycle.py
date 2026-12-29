@@ -156,6 +156,43 @@ def test_condition_on_previous_text_setting(monkeypatch):
     assert captured["condition_on_previous_text"] is False
 
 
+def test_no_repeat_ngram_size_setting(monkeypatch):
+    from app.asr_models import faster_whisper_engine as fw
+
+    class Info:
+        language, language_probability = "en", 0.9
+
+    captured = {}
+
+    class Model:
+        def transcribe(self, audio, **kwargs):
+            captured.update(kwargs)
+            return iter([]), Info()
+
+    engine = fw.FasterWhisperASR()
+    engine.model = Model()
+    engine.transcribe(AUDIO, "transcribe", None, None, None, None, {})
+    assert "no_repeat_ngram_size" not in captured
+
+    monkeypatch.setattr(CONFIG, "NO_REPEAT_NGRAM_SIZE", 5)
+    engine.transcribe(AUDIO, "transcribe", None, None, None, None, {})
+    assert captured["no_repeat_ngram_size"] == 5
+
+
+def test_whisperx_no_repeat_ngram_size_setting(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(wx.whisperx, "load_model", lambda *args, **kwargs: captured.update(kwargs))
+    monkeypatch.setattr(wx.os, "makedirs", lambda *args, **kwargs: None)
+    monkeypatch.setattr(CONFIG, "HF_TOKEN", "")
+
+    wx.WhisperXASR()._load_model()
+    assert "no_repeat_ngram_size" not in captured["asr_options"]
+
+    monkeypatch.setattr(CONFIG, "NO_REPEAT_NGRAM_SIZE", 5)
+    wx.WhisperXASR()._load_model()
+    assert captured["asr_options"]["no_repeat_ngram_size"] == 5
+
+
 def test_models_are_always_loaded_in_the_same_long_lived_thread():
     import threading
 

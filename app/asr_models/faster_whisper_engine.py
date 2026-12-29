@@ -46,6 +46,8 @@ class FasterWhisperASR(ASRModel):
             options_dict["prompt_reset_on_temperature"] = CONFIG.PROMPT_RESET_ON_TEMPERATURE
         if CONFIG.CONDITION_ON_PREVIOUS_TEXT is not None:
             options_dict["condition_on_previous_text"] = CONFIG.CONDITION_ON_PREVIOUS_TEXT
+        if CONFIG.NO_REPEAT_NGRAM_SIZE is not None:
+            options_dict["no_repeat_ngram_size"] = CONFIG.NO_REPEAT_NGRAM_SIZE
         vad_parameters = {**self._vad_parameters(), **(options.get("vad") or {})}
         if vad_parameters and (vad_filter or CONFIG.BATCH_SIZE):
             options_dict["vad_parameters"] = vad_parameters
