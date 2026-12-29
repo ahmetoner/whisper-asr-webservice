@@ -4,6 +4,10 @@ Changelog
 Unreleased
 ----------
 
+### Added
+
+- `ASR_NO_REPEAT_NGRAM_SIZE` to stop repetition loops with `whisperx` and `faster_whisper`, which replace speech after sounds such as laughter
+
 [2.0.1] (2026-11-29)
 --------------------
 

@@ -66,6 +66,7 @@ class CONFIG:
     # Optional decoding settings. When unset, each engine keeps its own default.
     BEAM_SIZE = int(os.getenv("ASR_BEAM_SIZE")) if os.getenv("ASR_BEAM_SIZE") else None
     BATCH_SIZE = int(os.getenv("ASR_BATCH_SIZE")) if os.getenv("ASR_BATCH_SIZE") else None
+    NO_REPEAT_NGRAM_SIZE = int(os.getenv("ASR_NO_REPEAT_NGRAM_SIZE")) if os.getenv("ASR_NO_REPEAT_NGRAM_SIZE") else None
 
     # Voice activity detection: default of the vad_filter request parameter and the VAD settings
     VAD_THRESHOLD = float(os.getenv("ASR_VAD_THRESHOLD")) if os.getenv("ASR_VAD_THRESHOLD") else None

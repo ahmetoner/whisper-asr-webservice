@@ -19,6 +19,7 @@ The service is configured with environment variables. All of them are optional.
 | `ASR_VAD_SPEECH_PAD_MS`    | engine default                  | Padding added around speech segments (`faster_whisper`)        |
 | `ASR_CONDITION_ON_PREVIOUS_TEXT` | engine default            | Use the previous text as context for the next window, see [Decoding](#decoding) |
 | `ASR_PROMPT_RESET_ON_TEMPERATURE` | engine default           | Reset the prompt above this fallback temperature (`faster_whisper`, `whisperx`) |
+| `ASR_NO_REPEAT_NGRAM_SIZE` | engine default                  | Never repeat a sequence of this many tokens (`faster_whisper`, `whisperx`), see [Decoding](#decoding) |
 | `MODEL_IDLE_TIMEOUT`       | `0`                             | Seconds of inactivity before the model is unloaded; `0` keeps it loaded |
 | `MODEL_UNLOAD_AFTER_REQUEST` | `false`                       | Unload the model after every request, see [Model Unloading](#model-unloading) |
 | `API_KEY`                  | unset                           | Require this key in the `X-API-Key` request header             |
@@ -91,6 +92,12 @@ of a file after the main content, or lose punctuation and capitalization over ti
 turns the context off (WhisperX already does this by default). A softer option is lowering
 `ASR_PROMPT_RESET_ON_TEMPERATURE` (default `0.5`), for example to `0.3`, which resets the context only when decoding
 becomes uncertain.
+
+Sounds that are not speech, such as laughter or animal noises, can make the model repeat a word or phrase until the end
+of the window, which replaces the speech in the rest of it. Whisper normally detects these loops and decodes the window
+again, but WhisperX and the batched inference of `faster_whisper` do not. `ASR_NO_REPEAT_NGRAM_SIZE=5` stops the loops
+by never repeating a sequence of 5 tokens within a window. A phrase that really is repeated can then be transcribed
+slightly wrong, so avoid lower values.
 
 ## Voice Activity Detection
 
