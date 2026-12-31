@@ -124,6 +124,16 @@ def test_translation(client, fake_model):
     assert fake_model.calls[-1]["task"] == "translate"
 
 
+def test_translation_preserves_spaces_between_segments(client, fake_model, monkeypatch):
+    segments = [
+        {"start": 0.0, "end": 0.5, "text": " Hello"},
+        {"start": 0.5, "end": 1.0, "text": " world."},
+    ]
+    monkeypatch.setattr(fake_model, "_transcribe", lambda *args: {"segments": segments, "language": "zh"})
+    response = transcribe(client, path="/v1/audio/translations")
+    assert response.json()["text"] == "Hello world."
+
+
 @pytest.mark.parametrize(
     "data,param",
     [

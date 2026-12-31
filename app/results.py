@@ -63,7 +63,8 @@ def join_text(texts, language: str) -> str:
 
 def build_result(segments, language: str, duration: float, task: str) -> dict:
     normalized = [normalize_segment(segment, index, language) for index, segment in enumerate(segments)]
-    text = join_text((segment["text"] for segment in normalized), language)
+    text_language = "en" if task == "translate" else language
+    text = join_text((segment["text"] for segment in normalized), text_language)
     return {"task": task, "language": language, "duration": duration, "text": text, "segments": normalized}
 
 
