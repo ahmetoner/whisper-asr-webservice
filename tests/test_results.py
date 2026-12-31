@@ -1,6 +1,8 @@
 import json
 from dataclasses import dataclass
 
+import pytest
+
 from app.results import build_result, format_result
 
 WHISPERX_SEGMENTS = [
@@ -59,6 +61,18 @@ def test_build_result_accepts_faster_whisper_dataclasses():
     result = build_result([segment], "en", 1.0, "transcribe")
     assert result["segments"][0]["avg_logprob"] == -0.2
     assert result["segments"][0]["words"] == [{"word": " Hello.", "start": 0.0, "end": 1.0, "probability": 0.9}]
+
+
+@pytest.mark.parametrize("language,expected_language", [("zh", "chinese"), ("ja", "japanese")])
+def test_translation_uses_english_spacing_and_keeps_source_language(language, expected_language):
+    segments = [
+        {"start": 0.0, "end": 1.0, "text": " Hello world."},
+        {"start": 1.0, "end": 2.0, "text": " Thank you."},
+    ]
+    result = build_result(segments, language, 2.0, "translate")
+    output = json.loads(format_result(result, "json"))
+    assert output["language"] == expected_language
+    assert output["text"] == "Hello world. Thank you."
 
 
 def test_languages_without_spaces_are_joined_directly():
