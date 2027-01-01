@@ -46,6 +46,19 @@ class ASRModel(ABC):
     def _detect_language(self, audio, vad_filter: bool = False) -> tuple[str, float]:
         """Detects the language with the loaded model and returns its code and probability."""
 
+    @staticmethod
+    def _vad_parameters():
+        settings = {
+            "threshold": CONFIG.VAD_THRESHOLD,
+            "min_silence_duration_ms": CONFIG.VAD_MIN_SILENCE_MS,
+            "speech_pad_ms": CONFIG.VAD_SPEECH_PAD_MS,
+        }
+        return {key: value for key, value in settings.items() if value is not None}
+
+    def validate_request(self, task, language, prompt, word_timestamps, options):
+        """Reject unsupported options before decoding audio or starting an event stream."""
+        return None
+
     def load_model(self):
         logger.info(
             "Loading the %s '%s' model on %s, downloading it first if it is not cached...",

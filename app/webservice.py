@@ -188,7 +188,7 @@ def asr(
         bool | None,
         Query(
             description="Enable the voice activity detection (VAD) to filter out parts of the audio without speech",
-            include_in_schema=(True if CONFIG.ASR_ENGINE == "faster_whisper" else False),
+            include_in_schema=CONFIG.ASR_ENGINE in ("faster_whisper", "sensevoice"),
         ),
     ] = CONFIG.VAD_FILTER,
     word_timestamps: bool = Query(
@@ -214,6 +214,8 @@ def asr(
     output: Literal["txt", "vtt", "srt", "tsv", "json"] = Query(default="txt"),
 ):
     start = time.time()
+    options = {"diarize": diarize, "min_speakers": min_speakers, "max_speakers": max_speakers}
+    service.asr_model.validate_request(task, language, initial_prompt, word_timestamps, options)
     audio = service.read_audio(audio_file, encode)
     result = service.asr_model.transcribe(
         audio,
@@ -222,7 +224,7 @@ def asr(
         initial_prompt,
         vad_filter,
         word_timestamps,
-        {"diarize": diarize, "min_speakers": min_speakers, "max_speakers": max_speakers},
+        options,
     )
     logger.info(
         "Transcribed %r (%.1fs of audio, task %s, language %s, output %s) in %.1fs",

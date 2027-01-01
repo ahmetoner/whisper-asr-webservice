@@ -4,8 +4,8 @@ The service is configured with environment variables. All of them are optional.
 
 | Variable                   | Default                         | Description                                                    |
 |----------------------------|---------------------------------|----------------------------------------------------------------|
-| `ASR_ENGINE`               | `faster_whisper`                | `faster_whisper`, `openai_whisper` or `whisperx`; `openai_whisper` by default on ARM64 GPUs |
-| `ASR_MODEL`                | `base`                          | Model to load, see [Models](#models)                           |
+| `ASR_ENGINE`               | `faster_whisper`                | `faster_whisper`, `openai_whisper`, `whisperx` or [`sensevoice` (optional)](build.md#optional-sensevoice-backend-cpu). ARM64 GPUs default to `openai_whisper`. |
+| `ASR_MODEL`                | `base`                          | Model to load, see [Models](#models). SenseVoice defaults to `iic/SenseVoiceSmall`. |
 | `ASR_MODEL_PATH`           | `$XDG_CACHE_HOME/whisper`       | Model download directory (`openai_whisper`, `faster_whisper`)  |
 | `XDG_CACHE_HOME`           | `~/.cache`                      | Base directory for downloaded models and data                  |
 | `ASR_DEVICE`               | `cuda` if available, else `cpu` | Device to run the model on                                     |
@@ -95,8 +95,8 @@ becomes uncertain.
 ## Voice Activity Detection
 
 Voice activity detection (VAD) skips the parts of the audio without speech. `ASR_VAD_FILTER=true` enables it by default
-for `faster_whisper`; clients can still override it per request with the `vad_filter` parameter, which
-`/detect-language` also accepts so the language is detected from speech instead of leading silence or music.
+for `faster_whisper` and `sensevoice`. Clients can override it per request with the `vad_filter` parameter.
+With `faster_whisper`, `/detect-language` also accepts this parameter to skip leading silence or music.
 
 The VAD settings tune where speech starts and ends:
 

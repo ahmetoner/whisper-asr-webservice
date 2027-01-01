@@ -23,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/v1", dependencies=[Security(service.verify_api_key)])
 
-MODEL_IDS = list(dict.fromkeys(["whisper-1", CONFIG.MODEL_NAME]))
 TranscriptionFormat = Literal["json", "text", "srt", "verbose_json", "vtt", "diarized_json"]
 TranslationFormat = Literal["json", "text", "srt", "verbose_json", "vtt"]
 
@@ -87,14 +86,20 @@ def _model_object(model_id: str) -> dict:
     return {"id": model_id, "object": "model", "created": 0, "owned_by": "whisper-asr-webservice"}
 
 
+def _model_ids():
+    # A SenseVoice snapshot path or hub ID isn't a public, single-segment model ID.
+    name = "sensevoice" if CONFIG.ASR_ENGINE == "sensevoice" else CONFIG.MODEL_NAME
+    return list(dict.fromkeys(["whisper-1", name]))
+
+
 @router.get("/models", tags=["Models"])
 def list_models():
-    return {"object": "list", "data": [_model_object(model_id) for model_id in MODEL_IDS]}
+    return {"object": "list", "data": [_model_object(model_id) for model_id in _model_ids()]}
 
 
 @router.get("/models/{model_id}", tags=["Models"])
 def retrieve_model(model_id: str):
-    if model_id not in MODEL_IDS:
+    if model_id not in _model_ids():
         raise openai_error(404, f"The model '{model_id}' does not exist", param="model", code="model_not_found")
     return _model_object(model_id)
 
@@ -152,10 +157,11 @@ def _run(file, task, language, prompt, temperature, response_format, granulariti
             400, "diarized_json requires ASR_ENGINE=whisperx with HF_TOKEN set", param="response_format"
         )
     start = time.time()
-    audio = service.read_audio(file)
     vad_filter = CONFIG.VAD_FILTER or vad is not None
     word_timestamps = response_format == "verbose_json" and "word" in granularities
     options = {"diarize": diarize, "min_speakers": None, "max_speakers": None, "temperature": temperature, "vad": vad}
+    service.asr_model.validate_request(task, language, prompt, word_timestamps, options)
+    audio = service.read_audio(file)
     if stream:
         return StreamingResponse(
             _stream(audio, task, language, prompt, vad_filter, word_timestamps, options, diarize, file.filename),
