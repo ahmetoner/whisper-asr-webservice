@@ -66,12 +66,3 @@ class FasterWhisperASR(ASRModel):
             audio, vad_filter=vad_filter, vad_parameters=VadOptions(**parameters) if parameters else None
         )
         return language, probability
-
-    @staticmethod
-    def _vad_parameters():
-        settings = {
-            "threshold": CONFIG.VAD_THRESHOLD,
-            "min_silence_duration_ms": CONFIG.VAD_MIN_SILENCE_MS,
-            "speech_pad_ms": CONFIG.VAD_SPEECH_PAD_MS,
-        }
-        return {key: value for key, value in settings.items() if value is not None}

@@ -44,6 +44,32 @@ uv run whisper-asr-webservice --host 0.0.0.0 --port 9000
 Configure the service with the [environment variables](environmental-variables.md), for example
 `ASR_ENGINE=faster_whisper ASR_MODEL=tiny uv run whisper-asr-webservice`.
 
+### Optional SenseVoice backend (CPU)
+
+Use the source checkout and the default CPU environment above. This command adds FunASR for this invocation
+without changing the project lockfile or the standard Docker images:
+
+```shell
+ASR_ENGINE=sensevoice ASR_DEVICE=cpu ASR_VAD_FILTER=true \
+  uv run --locked --with funasr whisper-asr-webservice --host 127.0.0.1 --port 9000
+```
+
+The first start downloads [SenseVoice Small](https://github.com/QwenAudio/SenseVoice) through ModelScope.
+For an existing snapshot set `ASR_MODEL` to its local directory. Send a recording from another terminal:
+
+```shell
+curl -f 'http://127.0.0.1:9000/asr?output=srt' -F audio_file=@speech.wav
+curl -f http://127.0.0.1:9000/v1/audio/transcriptions -F model=sensevoice -F file=@speech.wav
+```
+
+Omit the language for automatic detection or pass `zh`, `yue`, `en`, `ja` or `ko`. Keep `SAMPLE_RATE=16000`.
+Subtitles use the original speech intervals from faster-whisper's VAD, not word alignments. With VAD off,
+audio is split into consecutive 30-second windows which can cut through speech. The transcript omits event
+and emotion tags. Streaming sends text as each segment finishes.
+
+This engine transcribes only. Translation, prompts, word timestamps, speaker diarization, nonzero temperature
+and the separate language-confidence endpoint are unsupported.
+
 ## Test and Lint
 
 ```shell

@@ -22,7 +22,7 @@ class CONFIG:
     Configuration class for ASR models.
     Reads environment variables for runtime configuration, with sensible defaults.
     """
-    # Determine the ASR engine ('faster_whisper', 'openai_whisper' or 'whisperx')
+    # Determine the ASR engine ('faster_whisper', 'openai_whisper', 'whisperx' or 'sensevoice')
     ASR_ENGINE = os.getenv("ASR_ENGINE") or ("openai_whisper" if CTRANSLATE2_GPU_UNSUPPORTED else "faster_whisper")
 
     # Retrieve Huggingface Token
@@ -37,7 +37,7 @@ class CONFIG:
         )
 
     # Model name to use (e.g., "base", "small", etc.)
-    MODEL_NAME = os.getenv("ASR_MODEL", "base")
+    MODEL_NAME = os.getenv("ASR_MODEL", "iic/SenseVoiceSmall" if ASR_ENGINE == "sensevoice" else "base")
 
     # Path to the model directory
     # Defaults to $XDG_CACHE_HOME/whisper (~/.cache/whisper), next to the Hugging Face and torch caches

@@ -14,6 +14,10 @@ class ASRModelFactory:
             from app.asr_models.faster_whisper_engine import FasterWhisperASR
 
             return FasterWhisperASR()
+        elif CONFIG.ASR_ENGINE == "sensevoice":
+            from app.asr_models.sensevoice_engine import SenseVoiceASR
+
+            return SenseVoiceASR()
         elif CONFIG.ASR_ENGINE == "whisperx":
             from app.asr_models.mbain_whisperx_engine import WhisperXASR
 
